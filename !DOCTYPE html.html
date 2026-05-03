@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌴 JungleGrow 🐾</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:'Nunito',sans-serif;
+  background:url('https://images.unsplash.com/photo-1501785888041-af3ef285b470') no-repeat center/cover;
+  height:100vh;
+  color:white;
+}
+
+/* DARK OVERLAY */
+.overlay{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.5);
+  z-index:-1;
+}
+
+/* NAV */
+nav{
+  display:flex;
+  justify-content:space-between;
+  padding:15px 30px;
+  background:rgba(0,0,0,0.6);
+}
+
+.logo{
+  font-family:'Fredoka One';
+  font-size:24px;
+}
+
+.nav-btns button{
+  margin-left:10px;
+}
+
+/* BUTTONS */
+.btn{
+  padding:10px 20px;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  font-weight:800;
+}
+
+.btn-fill{background:#2E8B57;color:white}
+.btn-outline{background:white;color:#2E8B57}
+
+/* CENTER */
+.center{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  height:80vh;
+  text-align:center;
+}
+
+/* CARD */
+.card{
+  background:rgba(255,255,255,0.9);
+  color:black;
+  padding:25px;
+  border-radius:20px;
+  width:300px;
+}
+
+/* INPUT */
+input{
+  width:100%;
+  padding:10px;
+  margin-top:15px;
+  border-radius:10px;
+  border:none;
+}
+
+/* GAME */
+.opt{
+  display:block;
+  width:100%;
+  margin:8px 0;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+}
+
+.correct{background:#4CAF50;color:white}
+.wrong{background:#FF4C4C;color:white}
+
+/* BACK */
+.back{
+  position:absolute;
+  top:80px;
+  left:20px;
+  cursor:pointer;
+  font-weight:800;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<nav>
+  <div class="logo">🌴 JungleGrow</div>
+  <div class="nav-btns" id="nav">
+    <button class="btn btn-outline" onclick="show('auth')">Sign In</button>
+  </div>
+</nav>
+
+<!-- LANDING -->
+
+<div id="landing" class="center">
+  <h1 style="font-size:50px;font-weight:900;">Grow Wild 🌿</h1>
+  <p style="margin:15px 0;font-weight:700;">Become a jungle explorer 🐾</p>
+  <button class="btn btn-fill" onclick="show('auth')">Start</button>
+</div>
+
+<!-- AUTH -->
+
+<div id="auth" class="center" style="display:none;">
+  <div class="card">
+    <h2>Enter Jungle 🌴</h2>
+    <input id="name" placeholder="Your name">
+    <button class="btn btn-fill" style="margin-top:15px;" onclick="login()">Enter</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dash" class="center" style="display:none;">
+  <div class="back" onclick="show('landing')">← Back</div>
+  <h2 id="welcome"></h2>
+  <button class="btn btn-fill" onclick="start()">🐒 Play Puzzle</button>
+</div>
+
+<!-- GAME -->
+
+<div id="game" class="center" style="display:none;">
+  <div class="back" onclick="show('dash')">← Back</div>
+  <div class="card">
+    <h3 id="q"></h3>
+    <div id="opts"></div>
+    <button class="btn btn-outline" onclick="next()">Next</button>
+  </div>
+</div>
+
+<script>
+let user="";
+let i=0;
+
+const data=[
+ {q:"2,4,8,16,?",o:["24","32","30"],a:1},
+ {q:"Rooster lays egg?",o:["Left","Right","No"],a:2}
+];
+
+function show(id){
+ document.getElementById('landing').style.display='none';
+ document.getElementById('auth').style.display='none';
+ document.getElementById('dash').style.display='none';
+ document.getElementById('game').style.display='none';
+ document.getElementById(id).style.display='flex';
+}
+
+function login(){
+ user=document.getElementById('name').value;
+ document.getElementById('welcome').innerText="Hey "+user+" 👋";
+ document.getElementById('nav').innerHTML=
+   '<button class="btn btn-outline" onclick="logout()">Logout</button>';
+ show('dash');
+}
+
+function logout(){
+ location.reload();
+}
+
+function start(){
+ i=0;
+ show('game');
+ load();
+}
+
+function load(){
+ let d=data[i];
+ document.getElementById('q').innerText=d.q;
+ let box=document.getElementById('opts');
+ box.innerHTML="";
+ d.o.forEach((o,idx)=>{
+   let b=document.createElement('button');
+   b.className="opt";
+   b.innerText=o;
+   b.onclick=()=>check(idx,b);
+   box.appendChild(b);
+ });
+}
+
+function check(idx,btn){
+ let correct=data[i].a;
+ document.querySelectorAll('.opt').forEach((b,x)=>{
+   if(x==correct)b.classList.add('correct');
+   else if(x==idx)b.classList.add('wrong');
+ });
+}
+
+function next(){
+ i++;
+ if(i>=data.length){
+   alert("Finished 🎉");
+   show('dash');
+ } else load();
+}
+</script>
+
+</body>
+</html>
